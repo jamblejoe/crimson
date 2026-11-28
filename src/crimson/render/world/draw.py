@@ -14,6 +14,7 @@ from grim.raylib_api import rl, rl_color, rl_rectangle, rl_vector2
 
 from ...creatures.spawn import CreatureFlags, CreatureTypeId
 from ...effects_atlas import EFFECT_ID_ATLAS_TABLE_BY_ID, EffectId
+from ...mods.player_marker import draw_player_markers
 from ...math_parity import NATIVE_HALF_PI, f32, x87_pc24_mul, x87_pc24_sub
 from ...perks import PerkId
 from ...ui.cursor import draw_aim_cursor
@@ -123,6 +124,7 @@ def draw_world(render_ctx: WorldRenderCtx, *, entity_alpha: float = 1.0) -> None
         draw_players(render_ctx, ctx=draw_ctx, alive=False)
         draw_creatures(render_ctx, ctx=draw_ctx)
         draw_freeze_overlay(render_ctx, ctx=draw_ctx)
+        draw_player_markers(render_ctx, alpha=draw_ctx.entity_alpha)
         draw_players(render_ctx, ctx=draw_ctx, alive=True)
         projectile_render(render_ctx, alpha=draw_ctx.entity_alpha)
         bonus_render(render_ctx, ctx=draw_ctx)

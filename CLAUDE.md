@@ -48,6 +48,13 @@ When a perk ("upgrade") is pending, it is picked immediately from a priority lis
 the passed-over offers small below, then fades (~3.6 s; newest 3 stacked). Presentation only, no sim state.
 Pushed in `_auto_pick_perk`, ticked in `_update_perk_ui` (frozen while paused), drawn in `_draw_perk_prompt`.
 
+## Mod 2: player marker
+
+`src/crimson/mods/player_marker.py`: a dark halo plus a pulsing colored ring under each living player (cyan solo;
+blue/orange in two-player), so players stand out among monsters. Hook: one call in `draw_world`
+(`src/crimson/render/world/draw.py`) after creatures/freeze overlay, before the living players. Presentation only.
+`CRIMSON_PLAYER_MARKER=0` disables it; `tests/conftest.py` sets that so upstream render tests keep their draw counts.
+
 ## Conventions
 
 - Keep mod changes small and isolated (new modules + thin hooks) so upstream merges stay easy.

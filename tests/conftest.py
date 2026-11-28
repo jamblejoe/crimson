@@ -164,6 +164,8 @@ def replay_playback_view(tmp_path: Path, assets_dir: Path) -> tuple[replay_playb
 def _auto_perks_mod_off(monkeypatch: pytest.MonkeyPatch) -> None:
     """Mod: upstream tests expect the perk menu; tests/mods turns the auto picker back on."""
     monkeypatch.setenv("CRIMSON_AUTO_PERKS", "0")
+    # Mod: upstream render tests count draw calls; tests/mods turns the player marker back on.
+    monkeypatch.setenv("CRIMSON_PLAYER_MARKER", "0")
 
 
 @pytest.fixture(scope="session")
