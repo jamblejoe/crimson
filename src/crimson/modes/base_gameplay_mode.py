@@ -28,6 +28,7 @@ from ..game_states import GameStateId
 from ..input_codes import PadCode, pad_nav_pressed
 from ..leaderboard import Leaderboard
 from ..local_input import PAD_AIM_DIST_MUL_DEFAULT, LocalInputInterpreter
+from ..mods.auto_perk_banner import AutoPerkBanner
 from ..mods.auto_perks import AutoPerkConfig, auto_perk_config_path, choose_perk, load_auto_perk_config
 from ..perks.ids import perk_display_name
 from ..perks.selection import perk_selection_prepared_choices
@@ -175,6 +176,7 @@ class BaseGameplayMode:
         self._auto_perks = AutoPerkConfig(enabled=False)
         # The pending count when auto-pick handed a choice to the menu; the player decides until it changes.
         self._auto_perks_menu_pending = 0
+        self._auto_perk_banner = AutoPerkBanner()
         self._counted_level = 1
         self._game_over_banner = "reaper"
 
@@ -429,6 +431,7 @@ class BaseGameplayMode:
         config, warnings = load_auto_perk_config(auto_perk_config_path(self._base_dir))
         self._auto_perks = config
         self._auto_perks_menu_pending = 0
+        self._auto_perk_banner.reset()
         if self._console is not None:
             for line in warnings:
                 self._console.log.log(line)
@@ -455,6 +458,8 @@ class BaseGameplayMode:
     def _update_perk_ui(self, *, dt_ui_ms: float) -> None:
         """The level-up prompt and perk menu input of `gameplay_update_and_render`."""
 
+        if not self._paused:
+            self._auto_perk_banner.tick(float(dt_ui_ms))
         if self._auto_perks_active() and not self._perk_menu.active:
             self._update_auto_perks()
             self._perk_prompt.tick_timer(pending_count=0, menu_active=False, dt_ui_ms=float(dt_ui_ms))
@@ -495,6 +500,7 @@ class BaseGameplayMode:
 
     def _draw_perk_prompt(self) -> None:
         self._perk_prompt.draw(ctx=self._perk_menu_ui_context(), config=self.config, ui_text_width=self._ui_text_width)
+        self._auto_perk_banner.draw(self._grim_mono, self._small)
 
     def _ui_mouse_pos(self) -> rl.Vector2:
         return self._ui_mouse.to_rl()
@@ -1068,9 +1074,11 @@ class BaseGameplayMode:
             self._auto_perks_menu_pending = int(self.state.perk_selection.pending_count)
             return False
         self.record_perk_pick_command(choice_index, player_index=0)
+        violence_disabled = self.config.display.violence_disabled
+        names = [perk_display_name(perk_id, violence_disabled=violence_disabled) for perk_id in choices]
+        self._auto_perk_banner.push(names[choice_index], [n for i, n in enumerate(names) if i != choice_index])
         if self._console is not None:
-            name = perk_display_name(choices[choice_index], violence_disabled=self.config.display.violence_disabled)
-            self._console.log.log(f"auto_perks: picked {name}")
+            self._console.log.log(f"auto_perks: picked {names[choice_index]}")
         return True
 
     def _run_deterministic_session_ticks(

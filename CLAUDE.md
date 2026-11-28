@@ -42,6 +42,12 @@ When a perk ("upgrade") is pending, it is picked immediately from a priority lis
 - Why commands: the session requires open-then-pick on consecutive ticks; going through commands keeps RNG and
   replays valid (test `tests/mods/test_auto_perks.py` replays a live run and compares state digests).
 
+### Pick banner
+
+`src/crimson/mods/auto_perk_banner.py`: each auto-pick shows the perk name big at the top middle (grim mono font),
+the passed-over offers small below, then fades (~3.6 s; newest 3 stacked). Presentation only, no sim state.
+Pushed in `_auto_pick_perk`, ticked in `_update_perk_ui` (frozen while paused), drawn in `_draw_perk_prompt`.
+
 ## Conventions
 
 - Keep mod changes small and isolated (new modules + thin hooks) so upstream merges stay easy.
